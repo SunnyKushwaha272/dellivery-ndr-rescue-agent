@@ -1,4 +1,3 @@
-import hmac
 from flask import current_app
 from agent.orchestrator import start_conversation
 from integrations.tms_client import TMSException
@@ -122,14 +121,6 @@ def operator_reply(conversation_id):
     db.execute("INSERT INTO messages(conversation_id,sender,text) VALUES(?,'operator',?)", (conversation_id, text))
     db.commit()
     return jsonify({'status': 'sent'})
-
-@ops_bp.before_request
-def require_password():
-    password = current_app.config['CONSOLE_PASSWORD']
-    given = request.headers.get('X-Console-Password', '')
-    if request.method != 'OPTIONS' and not (password and hmac.compare_digest(given.encode(), password.encode())):
-        return jsonify({'error': 'Wrong or missing console password.'}), 401
-
 
 @ops_bp.post('/api/ops/start')
 def start_chat():

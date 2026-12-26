@@ -51,7 +51,6 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv('GROQ_API_KEY', '')
     from config import Config
     monkeypatch.setattr(Config, 'ENABLE_EVAL_HOOKS', True)
-    monkeypatch.setattr(Config, 'CONSOLE_PASSWORD', 'pw')
     monkeypatch.setattr(Config, 'SECRET_KEY', 'test-secret')
     monkeypatch.setattr(Config, 'TMS_API_KEY', 'k')
     monkeypatch.setattr(Config, 'DATABASE_PATH', str(tmp_path / 't.db'))
@@ -179,10 +178,9 @@ def test_replies_do_not_mix_tamil_and_hindi():
         assert not (re.search('[\u0b80-\u0bff]{3}', line) and re.search('[\u0905-\u0939]{3}', line)), line
 
 
-def test_password_link_and_flag(env):
+def test_chat_link_and_flag(env):
     client, fake = env
-    auth = {'X-Console-Password': 'pw'}
-    assert client.get('/api/ops/shipments').status_code == 401
+    auth = {}
     cid = client.post('/api/ops/start', json={'awb': 'A1'}, headers=auth).json['conversation_id']
     token = client.get(f'/api/ops/conversations/{cid}/link', headers=auth).json['token']
     for text in ['yes', 'today evening', 'yes']:
@@ -195,7 +193,7 @@ def test_password_link_and_flag(env):
 
 def test_timeline_has_messages_and_takeover(env):
     client, _ = env
-    auth = {'X-Console-Password': 'pw'}
+    auth = {}
     cid = client.post('/api/ops/start', json={'awb': 'A1'}, headers=auth).json['conversation_id']
     client.post(f'/api/ops/conversations/{cid}/takeover', headers=auth)
     client.post(f'/api/ops/conversations/{cid}/reply', json={'text': 'hello'}, headers=auth)

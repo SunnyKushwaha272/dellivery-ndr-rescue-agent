@@ -27,13 +27,13 @@ flowchart LR
   Console -->|human takeover| Chat
 ```
 
-| Failure reason | What the agent does |
-|---|---|
-| `CUSTOMER_NOT_REACHABLE` | Books a new date and slot |
-| `ADDRESS_ISSUE` | Collects the address and landmark, checks the pincode, updates it |
-| `FUTURE_DELIVERY_REQUESTED` | Books the requested date and slot |
-| `CUSTOMER_REFUSED` | Offers another attempt, or confirms the return |
-| `COD_NOT_READY` | Offers a switch to prepaid |
+| Failure reason              | What the agent does                                               |
+| --------------------------- | ----------------------------------------------------------------- |
+| `CUSTOMER_NOT_REACHABLE`    | Books a new date and slot                                         |
+| `ADDRESS_ISSUE`             | Collects the address and landmark, checks the pincode, updates it |
+| `FUTURE_DELIVERY_REQUESTED` | Books the requested date and slot                                 |
+| `CUSTOMER_REFUSED`          | Offers another attempt, or confirms the return                    |
+| `COD_NOT_READY`             | Offers a switch to prepaid                                        |
 
 ## Features
 
@@ -61,7 +61,7 @@ Flask and SQLite (backend), React and Vite (frontend), and Groq (optional intent
 │   ├── integrations/tms_client.py
 │   ├── routes/
 │   │   ├── chat_routes.py     # signed customer chat links
-│   │   ├── ops_routes.py      # console API (password)
+│   │   ├── ops_routes.py      # console API
 │   │   ├── eval_routes.py     # automated test hooks
 │   │   └── webhook_routes.py  # TMS events
 │   ├── database/db.py
@@ -99,7 +99,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in with `CONSOLE_PASSWORD`.
+Open http://localhost:5173.
 
 **3. Poller** (optional, third terminal)
 
@@ -119,18 +119,17 @@ It imports open NDRs, starts a chat for each new one and sends due reminders. A 
 
 ## Configuration
 
-| Variable | Purpose |
-|---|---|
-| `SECRET_KEY` | Signs customer chat links |
-| `CONSOLE_PASSWORD` | Signs in to the console |
-| `ENABLE_EVAL_HOOKS` | `true` turns on `/api/eval/...` |
-| `TMS_BASE_URL`, `TMS_API_KEY` | TMS access |
-| `DATABASE_PATH` | SQLite file |
-| `FRONTEND_ORIGIN` | Allowed browser origin, without a trailing slash |
-| `GROQ_API_KEY`, `GROQ_MODEL` | Optional classifier |
-| `GROQ_INPUT_COST_PER_1M_INR`, `GROQ_OUTPUT_COST_PER_1M_INR` | Cost per rescue |
-| `POLL_INTERVAL_SECONDS`, `REMINDER_AFTER_MINUTES` | Poller timing |
-| `VITE_API_URL` (frontend) | Backend URL for deployed builds |
+| Variable                                                    | Purpose                                          |
+| ----------------------------------------------------------- | ------------------------------------------------ |
+| `SECRET_KEY`                                                | Signs customer chat links                        |
+| `ENABLE_EVAL_HOOKS`                                         | `true` turns on `/api/eval/...`                  |
+| `TMS_BASE_URL`, `TMS_API_KEY`                               | TMS access                                       |
+| `DATABASE_PATH`                                             | SQLite file                                      |
+| `FRONTEND_ORIGIN`                                           | Allowed browser origin, without a trailing slash |
+| `GROQ_API_KEY`, `GROQ_MODEL`                                | Optional classifier                              |
+| `GROQ_INPUT_COST_PER_1M_INR`, `GROQ_OUTPUT_COST_PER_1M_INR` | Cost per rescue                                  |
+| `POLL_INTERVAL_SECONDS`, `REMINDER_AFTER_MINUTES`           | Poller timing                                    |
+| `VITE_API_URL` (frontend)                                   | Backend URL for deployed builds                  |
 
 ## TMS notes
 
@@ -164,11 +163,11 @@ The tests use a fake TMS and need no keys. For the evaluation, put `sample_conve
 
 ## Deployment
 
-| | Backend | Frontend |
-|---|---|---|
-| Root folder | `backend` | `frontend` |
-| Build | `pip install -r requirements.txt gunicorn` | `npm ci && npm run build` |
-| Start or publish | `python poll_tms.py & gunicorn -w 1 --threads 8 app:app` | `dist` |
+|                  | Backend                                                  | Frontend                  |
+| ---------------- | -------------------------------------------------------- | ------------------------- |
+| Root folder      | `backend`                                                | `frontend`                |
+| Build            | `pip install -r requirements.txt gunicorn`               | `npm ci && npm run build` |
+| Start or publish | `python poll_tms.py & gunicorn -w 1 --threads 8 app:app` | `dist`                    |
 
 Keep the poller and server on one machine so they share the database, and use one web worker.
 
@@ -178,5 +177,5 @@ Keep the poller and server on one machine so they share the database, and use on
 - Phrases such as "next week" are not understood.
 - A name typed without an introduction may reach the AI model.
 - No per-brand settings.
-- The console has one shared password, without user roles.
+- The console has no login, so anyone with the link can view chats and take them over. Add authentication before real use.
 - SQLite may be wiped on hosts without a persistent disk.
