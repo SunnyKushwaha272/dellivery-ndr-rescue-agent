@@ -355,6 +355,16 @@ def respond(text, state=None, language='en', reason_code='CUSTOMER_NOT_REACHABLE
                         'Aap opt out ho gaye hain. Ab automated messages nahi bheje jayenge.',
                         'நீங்கள் விலகியுள்ளீர்கள். இனி தானியங்கி செய்திகள் அனுப்பப்படாது.'), state, {'action': 'opt_out'}
 
+    # After a completed write, a follow-up question must never become a new write.
+    if (state.get('status') in {'address_updated', 'reattempt_scheduled', 'prepaid'}
+            and not re.search(r'\b\d{6}\b', text)
+            and (text.endswith('?') or intent not in {'reschedule', 'prepaid', 'address'})):
+        return _message(lang,
+            'Yes, your request is already recorded. Nothing else is needed from you.',
+            'हाँ, आपका अनुरोध पहले ही दर्ज हो चुका है। आपको और कुछ करने की ज़रूरत नहीं है।',
+            'Haan, aapki request pehle hi record ho chuki hai. Aapko aur kuch nahi karna hai.',
+            'ஆம், உங்கள் கோரிக்கை ஏற்கனவே பதிவு செய்யப்பட்டது. வேறு எதுவும் செய்ய வேண்டியதில்லை.'), state, None
+
     if state.get('awaiting_reattempt_consent'):
         if intent == 'reschedule':
             state['awaiting_reattempt_consent'] = False
@@ -507,6 +517,15 @@ def respond(text, state=None, language='en', reason_code='CUSTOMER_NOT_REACHABLE
             state['confirm_address'] = False
             state.pop('pending_address', None)
             return _message(lang, 'No problem. Please send the corrected address details again.'), state, None
+
+    if (intent == 'address' or reason_code == 'ADDRESS_ISSUE' or state.get('awaiting_address')) \
+            and text.endswith('?') and not re.search(r'\d', text):
+        state['awaiting_address'] = True
+        return _message(lang,
+            'Please send the address with house/flat, street, landmark, city and 6-digit pincode.',
+            'कृपया मकान/फ्लैट, सड़क, लैंडमार्क, शहर और 6 अंकों के पिनकोड के साथ पता भेजें।',
+            'Kripya house/flat, street, landmark, city aur 6-digit pincode ke saath address bhejein.',
+            'வீடு/பிளாட், தெரு, அடையாளம், நகரம், 6 இலக்க பின்கோடு ஆகியவற்றுடன் முகவரியை அனுப்பவும்.'), state, None
 
     if intent == 'address' or reason_code == 'ADDRESS_ISSUE' or state.get('awaiting_address'):
         existing = dict(state.get('pending_address') or {})
